@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>¡A Toda Señal! — Reto Vial</title>
+
+  <!-- Tipografía Ubuntu -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Ubuntu:wght@300;400;500;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root{
+      --bg:#f0f4f8;
+      --card:rgba(255, 255, 255, 0.23);
+      --text:#1b2e4a;
+      --accent:#F7B923;
+      --correct:#2ecc71;
+      --wrong:#e74c3c;
+      --muted:#94a3b8;
+      --radius:16px;
+    }
+
+    *{box-sizing:border-box;}
+
+    body{
+      margin:0;
+      background:var(--bg);
+      font-family:"Ubuntu", sans-serif;
+      color:var(--text);
+      padding:28px 14px;
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      min-height:100vh;
+    }
+
+    /* --- LOGO ARRIBA CENTRADO --- */
+    .top-header{
+      width:100%;
+      text-align:center;
+      margin-bottom:25px;
+    }
+    .top-header img{
+      width:120px;
+      height:auto;
+      display:block;
+      margin:0 auto;
+    }
+
+    .contenedor{
+      width:100%;
+      max-width:750px;
+      background:var(--card);
+      backdrop-filter:blur(4px);
+      padding:28px;
+      border-radius:var(--radius);
+      box-shadow:0 8px 30px rgba(2,6,23,0.5);
+      border:1px solid rgba(255,255,255,0.04);
+    }
+
+    header{text-align:center;margin-bottom:20px}
+    header h1{margin:0;font-weight:700;color:var(--text)}
+    header p{color:var(--muted);font-size:0.95rem;margin-top:4px}
+
+    .emoji{
+      font-size:70px;
+      text-align:center;
+      margin:14px 0 20px 0;
+    }
+
+    .opciones{
+      display:flex;
+      flex-direction:column;
+      gap:12px;
+      margin-top:10px;
+    }
+
+    .btn{
+      background:#F7B923;
+      border:none;
+      border-radius:12px;
+      padding:14px;
+      font-size:16px;
+      cursor:pointer;
+      transition:0.2s ease;
+      text-align:left;
+      color:var(--text);
+      font-weight:500;
+    }
+
+    .btn:hover{
+      background:#e67e00;
+    }
+
+    .btn.correcta{
+      background:var(--correct) !important;
+      color:white;
+    }
+
+    .btn.incorrecta{
+      background:var(--wrong) !important;
+      color:white;
+    }
+
+    .info{
+      margin-top:20px;
+      display:flex;
+      justify-content:space-between;
+      color:var(--muted);
+      font-size:14px;
+    }
+
+    #resultado{
+      text-align:center;
+      margin-top:15px;
+      font-weight:bold;
+      color:var(--text);
+    }
+
+    #reiniciar{
+      display:none;
+      margin:30px auto 0 auto;
+      background:var(--accent);
+      color:var(--text);
+      border:none;
+      padding:12px 24px;
+      border-radius:14px;
+      font-weight:700;
+      font-size:16px;
+      cursor:pointer;
+      box-shadow:0 4px 14px rgba(0,0,0,0.2);
+      transition:0.2s ease;
+    }
+
+    #reiniciar:hover{
+      transform:scale(1.03);
+    }
+  </style>
+</head>
+<body>
+
+<!-- LOGO SUPERIOR -->
+<div class="top-header">
+  <img src="https://i.postimg.cc/jjhKsB9K/logo.png" alt="Logo Ruta de la Mente">
+</div>
+
+<div class="contenedor">
+
+    <header>
+      <h1>¡A Toda Señal!</h1>
+      <p>Interpreta los emojis y elige la respuesta correcta.</p>
+    </header>
+
+    <div class="emoji" id="emoji">🏍️⚙️❌</div>
+
+    <div class="opciones" id="opciones"></div>
+
+    <div id="resultado"></div>
+
+    <div class="info">
+      <span>Pregunta: <strong id="numero">1</strong>/10</span>
+      <span>Puntaje: <strong id="puntaje">0</strong></span>
+    </div>
+
+    <button id="reiniciar">🔁 Jugar de nuevo</button>
+</div>
+
+<script>
+  const preguntas = [
+    { emoji:"🏍️⚙️❌", opciones:["No conducir sin revisar tu moto","No conducir sin casco","Casco opcional en ciudad"], correcta:0 },
+    { emoji:"🚫📱", opciones:["Prohibido usar el celular al conducir","Usar el celular con cuidado","Solo llamadas urgentes"], correcta:0 },
+    { emoji:"🚸👦👧", opciones:["Zona escolar, reduce la velocidad","Cruce peatonal cerrado","Prohibido niños jugando"], correcta:0 },
+    { emoji:"🅿️❌", opciones:["Prohibido parquear aquí","Parqueadero exclusivo para motos","Permitido estacionar 5 minutos"], correcta:0 },
+    { emoji:"🛑✋", opciones:["Pare o alto obligatorio","Siga con precaución","Paso rápido permitido"], correcta:0 },
+    { emoji:"🚧👷‍♂️", opciones:["Zona en construcción","Desvío libre","Fin de obra"], correcta:0 },
+    { emoji:"🚦🔴", opciones:["Semáforo en rojo: detente","Semáforo dañado","Semáforo en verde"], correcta:0 },
+    { emoji:"♿️🅿️", opciones:["Parqueadero para personas con discapacidad","Parqueadero público","Zona de descarga"], correcta:0 },
+    { emoji:"↩️🚫", opciones:["Prohibido girar en U","Giro en U permitido","Curva peligrosa"], correcta:0 },
+    { emoji:"🐄⚠️", opciones:["Zona rural con cruce de animales","Paso peatonal","Cruce de ciclistas"], correcta:0 }
+  ];
+
+  let indice = 0;
+  let puntaje = 0;
+
+  const emojiEl = document.getElementById("emoji");
+  const opcionesEl = document.getElementById("opciones");
+  const numeroEl = document.getElementById("numero");
+  const puntajeEl = document.getElementById("puntaje");
+  const resultadoEl = document.getElementById("resultado");
+  const reiniciarBtn = document.getElementById("reiniciar");
+
+  function mezclar(arr){
+    return arr.map(v=>({v, o:Math.random()})).sort((a,b)=>a.o-b.o).map(x=>x.v);
+  }
+
+  function cargar(){
+    const actual = preguntas[indice];
+    emojiEl.textContent = actual.emoji;
+    numeroEl.textContent = indice+1;
+    opcionesEl.innerHTML="";
+    resultadoEl.textContent="";
+
+    const opciones = mezclar(actual.opciones.map((texto,i)=>({texto,i})));
+
+    opciones.forEach(({texto,i})=>{
+      const btn=document.createElement("button");
+      btn.className="btn";
+      btn.textContent=texto;
+      btn.onclick=()=>verificar(i,btn);
+      opcionesEl.appendChild(btn);
+    });
+  }
+
+  function verificar(op,btn){
+    const actual = preguntas[indice];
+    document.querySelectorAll(".btn").forEach(b=>b.disabled=true);
+
+    if(op===actual.correcta){
+      btn.classList.add("correcta");
+      resultadoEl.textContent="✅ ¡Correcto!";
+      puntaje+=10;
+    }else{
+      btn.classList.add("incorrecta");
+      resultadoEl.textContent="❌ Incorrecto. Correcta: "+actual.opciones[actual.correcta];
+    }
+
+    puntajeEl.textContent=puntaje;
+
+    setTimeout(()=>{
+      indice++;
+      if(indice<preguntas.length){ cargar(); }
+      else{ finalizar(); }
+    },1500);
+  }
+
+  function finalizar(){
+    emojiEl.textContent="🏁";
+    opcionesEl.innerHTML="";
+    resultadoEl.innerHTML=`<strong>Juego terminado 🎉</strong><br>Puntaje final: ${puntaje}`;
+    reiniciarBtn.style.display="block";
+  }
+
+  reiniciarBtn.onclick=()=>{
+    indice=0;
+    puntaje=0;
+    reiniciarBtn.style.display="none";
+    puntajeEl.textContent=puntaje;
+    cargar();
+  };
+
+  cargar();
+</script>
+
+</body>
+</html>
